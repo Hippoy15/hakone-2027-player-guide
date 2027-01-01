@@ -2,8 +2,13 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const short=s=>s.replace("大学","").replace("大學","");
 const all=teams.flatMap((t,i)=>t.rows.map(r=>({...r,t:i,team:t.name,id:i+"-"+r.leg})));
+// 当日変更（changes.js）を反映する。id は登録時の番号のままにして、お気に入りを保つ。
+const changeList=typeof dayChanges==="undefined"?[]:dayChanges;
+for(const c of changeList){const rin=all.find(r=>r.team===c.team&&r.name===c.in),out=all.find(r=>r.team===c.team&&r.name===c.out);if(!rin||!out||out.leg!==c.leg||rin.leg<=10){console.error("当日変更のデータを確認してください",c);continue;}rin.change="in";rin.leg=c.leg;out.change="out";out.changeLeg=c.leg;out.leg=17;}
+all.sort((a,b)=>a.t-b.t||a.leg-b.leg);
 const refs=keys=>[...new Set(keys)].filter(k=>sources[k]).map(k=>`<a class="source-ref" href="${sources[k][1]}" target="_blank" rel="noopener">${sources[k][0]}</a>`).join("");
-const legLabel=r=>r.leg>10?"補欠":r.leg+"区";
+const legLabel=r=>r.change==="out"?`<span class="day-change out">当日変更</span> ${r.changeLeg}区から交代`:r.change==="in"?`${r.leg}区 <span class="day-change">当日変更</span>`:r.leg>10?"補欠":r.leg+"区";
+function renderDayChanges(){const box=$("day-changes");box.hidden=!changeList.length;if(!changeList.length)return;const player=(team,name)=>{const r=all.find(r=>r.team===team&&r.name===name);return r?`<button class="name-search" data-compare-player="${r.id}">${esc(name)}</button>`:esc(name)};box.innerHTML=`<h2>当日変更 <small>${changeList.length}件</small></h2><ul>`+[...changeList].sort((a,b)=>a.leg-b.leg).map(c=>`<li><b>${c.leg}区</b><span>${esc(short(c.team))}</span><div>${player(c.team,c.out)} → <strong>${player(c.team,c.in)}</strong></div></li>`).join("")+"</ul>";}
 const fmt=(n,t)=>n?`<span class="rank">${n}位</span><small>${t}</small>`:t?`<small>${t}</small>`:"—";
 let favorites=new Set(JSON.parse(localStorage.getItem("hakoneFav")||"[]"));
 function star(r){return `<button class="favorite ${favorites.has(r.id)?"on":""}" aria-label="${esc(r.name)}をお気に入りに追加・解除" aria-pressed="${favorites.has(r.id)}" data-fav="${r.id}">${favorites.has(r.id)?"★":"☆"}</button>`;}
@@ -29,4 +34,4 @@ $("sourceLinks").innerHTML=Object.values(sources).map(s=>`<a href="${s[1]}" targ
 document.getElementById("teamRecordFilter").innerHTML='<option value="">全21チーム</option>'+teams.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join("");
 for(let id of ["teamRecordSort","teamRecordFilter"])document.getElementById(id).addEventListener("change",renderTeamRecords);
 document.addEventListener("click",e=>{let b=e.target.closest("[data-record-team]");if(!b)return;document.getElementById("teamRecordFilter").value=b.dataset.recordTeam;renderTeamRecords();document.getElementById("record-team-"+b.dataset.recordTeam).scrollIntoView({behavior:"smooth",block:"start"});});
-renderSchools();renderPlayers();renderRoster();renderTeamRecords();
+renderDayChanges();renderSchools();renderPlayers();renderRoster();renderTeamRecords();
