@@ -92,3 +92,13 @@
 .career-no{font-size:12px;color:#65756d}
 .career-compare td strong{font-size:14px}
 @media(max-width:480px){.race-mode button{font-size:12px;padding:9px 2px}.career-table td strong,.career-table td b{font-size:11px}.career-table th small,.career-table td small{font-size:9px}.career-stats small{font-size:10px}.career-compare td strong{font-size:11px}}
+
+/* 当日変更の印・1つ前に戻るボタン */
+.day-change{display:inline-block;background:#b3261e;color:#fff;border-radius:4px;font-size:11px;font-weight:700;line-height:1.35;padding:2px 6px;white-space:nowrap;vertical-align:middle}
+.day-change.out{background:#6b7480}
+.day-changes{background:#fff;border-left:5px solid #b3261e;border-radius:6px;padding:14px 16px;margin:16px 0}
+.day-changes h2{font-size:19px;margin:0 0 6px}.day-changes h2 small{font-size:13px;color:#5d6a64}
+.day-changes ul{list-style:none;margin:0;padding:0}
+.day-changes li{display:grid;grid-template-columns:2.6em 5.6em minmax(0,1fr);gap:6px;align-items:baseline;padding:8px 0;border-top:1px solid #e2e8e4;font-size:15px}
+.back-button{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;min-height:46px;padding:10px 18px;border:0;border-radius:23px;background:#182b27;color:#fff;font:inherit;font-size:15px;font-weight:700;box-shadow:0 3px 12px #0004;cursor:pointer}
+.back-button[hidden],.day-changes[hidden]{display:none}
